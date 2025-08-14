@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 class OptioncarriereScraper(BaseScraper):
     """Scraper for OptionCarriere.com job listings."""
     
-    def __init__(self, config: Dict, max_pages: int = 5):
-        super().__init__(config, max_pages)
+    def __init__(self, config: Dict, max_pages: int = 5, fetch_details: bool = False):
+        super().__init__(config, max_pages, fetch_details)
         self.site_name = "optioncarriere"
         
     def extract_jobs_from_page(self, soup: BeautifulSoup, base_url: str) -> List[Dict[str, str]]:

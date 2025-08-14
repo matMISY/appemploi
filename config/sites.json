@@ -10,7 +10,7 @@
       "job_card": "header:has(a[href*='/fr-fr/emplois/'])",
       "title": "a[href*='/fr-fr/emplois/']",
       "company": "span, div",
-      "location": "span, div", 
+      "location": "span, div",
       "date": "span, div",
       "link": "a[href*='/fr-fr/emplois/']",
       "next_page": ".pagination .next, [aria-label='Page suivante'], a[aria-label='Next']",
@@ -31,7 +31,7 @@
     "name": "Indeed France",
     "base_url": "https://fr.indeed.com",
     "search_url": "https://fr.indeed.com/jobs",
-    "enabled": true,
+    "enabled": false,
     "url_template": "https://fr.indeed.com/jobs?q={kw}&l={loc}&sort=date&fromage=7",
     "selectors": {
       "job_list": "[data-jk], .job_seen_beacon, .slider_container .slider_item",
@@ -54,13 +54,14 @@
       "salary": ".icl-u-xs-mr--xs, .salary-snippet",
       "contract_type": ".jobsearch-JobMetadataHeader-iconLabel",
       "remote": ".jobsearch-JobMetadataHeader-iconLabel"
-    }
+    },
+    "_note": "Disabled - 403 Forbidden error"
   },
   "monster": {
     "name": "Monster France",
     "base_url": "https://www.monster.fr",
     "search_url": "https://www.monster.fr/emploi",
-    "enabled": true,
+    "enabled": false,
     "url_template": "https://www.monster.fr/emploi/q-emploi-{kw_slug}-l-{loc_slug}",
     "selectors": {
       "job_list": ".job-openings-card, [data-testid='JobCard'], .card-content, article",
@@ -82,7 +83,8 @@
       "salary": ".salary-info, [data-testid='SalaryInfo'], .salary",
       "contract_type": ".job-type, [data-testid='JobType'], .employment-type",
       "remote": ".remote-indicator, [data-testid='RemoteWork']"
-    }
+    },
+    "_note": "Disabled - returns empty/redirect pages"
   },
   "optioncarriere": {
     "name": "Option Carriere",
@@ -91,18 +93,18 @@
     "enabled": false,
     "url_template": "https://www.optioncarriere.com/emploi-{kw_slug}/{loc_slug}",
     "selectors": {
-      "job_list": ".job-item, .job-card, .search-result",
-      "job_card": ".job-item, .job-card, .search-result", 
-      "title": ".job-title a, h3 a, .title a",
-      "company": ".company-name, .employer, .company",
-      "location": ".job-location, .location",
+      "job_list": ".job",
+      "job_card": ".job",
+      "title": "h2 a, h3 a",
+      "company": ".company, .employer",
+      "location": "span:contains(\"Paris\"), span:contains(\"Lyon\"), span:contains(\"Toulouse\")",
       "date": ".job-date, .date, .posted-date",
       "link": ".job-title a, h3 a, .title a",
       "next_page": ".pagination .next, .pager-next",
       "description": ".job-summary, .description, .snippet"
     },
     "pagination": {
-      "type": "url_param", 
+      "type": "url_param",
       "param": "page"
     },
     "job_detail_selectors": {
@@ -110,6 +112,7 @@
       "salary": ".salary-info, .salary",
       "contract_type": ".job-type, .contract-type",
       "remote": ".remote-indicator, .flexible-work"
-    }
+    },
+    "_note": "Disabled - anti-bot protection blocking requests"
   }
 }
