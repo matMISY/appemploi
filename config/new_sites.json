@@ -1,0 +1,43 @@
+{
+  "sites": [
+    {
+      "name": "HelloWork",
+      "list_url": "https://www.hellowork.com/fr-fr/emploi/recherche.html?k={kw}&l={loc}&st=date&c=CDI&ray=20&d=w{company_types}{page}",
+      "notes": "Pagination avec &p=2,3...; company_types peut contenir &et=Entreprises et/ou &et=Cabinet_recr",
+      "placeholders": {
+        "kw": "responsable+m%C3%A9thode+industrialisation",
+        "loc": "Occitanie",
+        "company_types": "",
+        "page": ""
+      }
+    },
+    {
+      "name": "Indeed",
+      "list_url": "https://fr.indeed.com/jobs?q={kw}&l={loc}&sort=date&fromage=7",
+      "notes": "Suivre le lien « Suivant » pour paginer (paramètre start variable).",
+      "placeholders": {
+        "kw": "responsable+m%C3%A9thode+industrialisation",
+        "loc": "Occitanie"
+      }
+    },
+    {
+      "name": "Monster",
+      "list_url": "https://www.monster.fr/emploi/q-emploi-{kw_slug}-l-{loc_slug}",
+      "notes": "kw_slug/loc_slug = versions slugifiées (minuscules, tirets, sans accents). Paginer en suivant les liens.",
+      "placeholders": {
+        "kw_slug": "responsable-methode-industrialisation",
+        "loc_slug": "occitanie"
+      }
+    },
+    {
+      "name": "OptionCarriere",
+      "list_url": "https://www.optioncarriere.com/emploi-{kw_slug}/{loc_slug}",
+      "notes": "Filtrer le CDI après parsing (le paramètre contrat est inconstant).",
+      "placeholders": {
+        "kw_slug": "responsable-methode-industrialisation",
+        "loc_slug": "Occitanie"
+      }
+    }
+  ]
+}
+

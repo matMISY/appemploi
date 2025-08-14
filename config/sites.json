@@ -1,0 +1,115 @@
+{
+  "hellowork": {
+    "name": "HelloWork",
+    "base_url": "https://www.hellowork.com",
+    "search_url": "https://www.hellowork.com/fr-fr/emploi/recherche.html",
+    "enabled": true,
+    "url_template": "https://www.hellowork.com/fr-fr/emploi/recherche.html?k={kw}&l={loc}&st=date&c=CDI&ray=20&d=w",
+    "selectors": {
+      "job_list": "header:has(a[href*='/fr-fr/emplois/'])",
+      "job_card": "header:has(a[href*='/fr-fr/emplois/'])",
+      "title": "a[href*='/fr-fr/emplois/']",
+      "company": "span, div",
+      "location": "span, div", 
+      "date": "span, div",
+      "link": "a[href*='/fr-fr/emplois/']",
+      "next_page": ".pagination .next, [aria-label='Page suivante'], a[aria-label='Next']",
+      "description": "div, span"
+    },
+    "pagination": {
+      "type": "url_param",
+      "param": "p"
+    },
+    "job_detail_selectors": {
+      "description": ".job-description, [data-cy='full-description'], .tw-prose",
+      "salary": ".salary, [data-cy='salary'], .tw-salary",
+      "contract_type": "[data-cy='contract-type'], .contract-type",
+      "remote": "[data-cy='remote-work'], .remote-indicator"
+    }
+  },
+  "indeed": {
+    "name": "Indeed France",
+    "base_url": "https://fr.indeed.com",
+    "search_url": "https://fr.indeed.com/jobs",
+    "enabled": true,
+    "url_template": "https://fr.indeed.com/jobs?q={kw}&l={loc}&sort=date&fromage=7",
+    "selectors": {
+      "job_list": "[data-jk], .job_seen_beacon, .slider_container .slider_item",
+      "job_card": "[data-jk], .job_seen_beacon, .slider_container .slider_item",
+      "title": "h2 a span[title], .jobTitle a, [data-testid='job-title'] a",
+      "company": ".companyName a, .companyName span, [data-testid='company-name']",
+      "location": ".companyLocation, [data-testid='job-location']",
+      "date": ".date, [data-testid='job-age']",
+      "link": "h2 a, .jobTitle a, [data-testid='job-title'] a",
+      "next_page": "a[aria-label='Suivant'], a[aria-label='Next']",
+      "description": ".jobsearch-SerpJobCard-description, [data-testid='job-snippet']"
+    },
+    "pagination": {
+      "type": "url_param",
+      "param": "start",
+      "increment": 10
+    },
+    "job_detail_selectors": {
+      "description": ".jobsearch-jobDescriptionText, #jobDescriptionText",
+      "salary": ".icl-u-xs-mr--xs, .salary-snippet",
+      "contract_type": ".jobsearch-JobMetadataHeader-iconLabel",
+      "remote": ".jobsearch-JobMetadataHeader-iconLabel"
+    }
+  },
+  "monster": {
+    "name": "Monster France",
+    "base_url": "https://www.monster.fr",
+    "search_url": "https://www.monster.fr/emploi",
+    "enabled": true,
+    "url_template": "https://www.monster.fr/emploi/q-emploi-{kw_slug}-l-{loc_slug}",
+    "selectors": {
+      "job_list": ".job-openings-card, [data-testid='JobCard'], .card-content, article",
+      "job_card": ".job-openings-card, [data-testid='JobCard'], .card-content, article",
+      "title": ".job-title a, [data-testid='JobTitle'] a, h2 a, .title a",
+      "company": ".company-name, [data-testid='CompanyName'], .company",
+      "location": ".job-location, [data-testid='JobLocation'], .location",
+      "date": ".job-date, [data-testid='JobDate'], .date",
+      "link": ".job-title a, [data-testid='JobTitle'] a, h2 a, .title a",
+      "next_page": ".pagination .next, [data-testid='NextPage'], .pager-next",
+      "description": ".job-summary, [data-testid='JobSummary'], .summary"
+    },
+    "pagination": {
+      "type": "url_param",
+      "param": "page"
+    },
+    "job_detail_selectors": {
+      "description": ".job-description, [data-testid='JobDescription']",
+      "salary": ".salary-info, [data-testid='SalaryInfo'], .salary",
+      "contract_type": ".job-type, [data-testid='JobType'], .employment-type",
+      "remote": ".remote-indicator, [data-testid='RemoteWork']"
+    }
+  },
+  "optioncarriere": {
+    "name": "Option Carriere",
+    "base_url": "https://www.optioncarriere.com",
+    "search_url": "https://www.optioncarriere.com/emploi",
+    "enabled": false,
+    "url_template": "https://www.optioncarriere.com/emploi-{kw_slug}/{loc_slug}",
+    "selectors": {
+      "job_list": ".job-item, .job-card, .search-result",
+      "job_card": ".job-item, .job-card, .search-result", 
+      "title": ".job-title a, h3 a, .title a",
+      "company": ".company-name, .employer, .company",
+      "location": ".job-location, .location",
+      "date": ".job-date, .date, .posted-date",
+      "link": ".job-title a, h3 a, .title a",
+      "next_page": ".pagination .next, .pager-next",
+      "description": ".job-summary, .description, .snippet"
+    },
+    "pagination": {
+      "type": "url_param", 
+      "param": "page"
+    },
+    "job_detail_selectors": {
+      "description": ".job-description, .full-description",
+      "salary": ".salary-info, .salary",
+      "contract_type": ".job-type, .contract-type",
+      "remote": ".remote-indicator, .flexible-work"
+    }
+  }
+}

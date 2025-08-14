@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recherche d'Emploi - Interface Web</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <header class="row bg-primary text-white py-3 mb-4">
+            <div class="col">
+                <h1 class="mb-0"><i class="bi bi-search"></i> Recherche d'Emploi</h1>
+                <p class="mb-0">Interface web pour la recherche automatisée d'offres d'emploi</p>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-light btn-sm" onclick="loadStats()">
+                    <i class="bi bi-bar-chart"></i> Statistiques
+                </button>
+            </div>
+        </header>
+
+        <div class="row">
+            <!-- Left Panel - Search Configuration -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="bi bi-gear-fill"></i> Configuration de recherche</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="searchForm">
+                            <!-- Keywords -->
+                            <div class="mb-3">
+                                <label for="keywords" class="form-label">Mots-clés principaux</label>
+                                <input type="text" class="form-control" id="keywords" placeholder="ex: responsable technique">
+                                <div class="form-text">Séparez par des virgules</div>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="mb-3">
+                                <label for="location" class="form-label">Localisation</label>
+                                <input type="text" class="form-control" id="location" value="Toulouse">
+                            </div>
+
+                            <!-- Contract Type -->
+                            <div class="mb-3">
+                                <label for="contractType" class="form-label">Type de contrat</label>
+                                <select class="form-select" id="contractType">
+                                    <option value="CDI" selected>CDI</option>
+                                    <option value="CDD">CDD</option>
+                                    <option value="Freelance">Freelance</option>
+                                    <option value="">Tous</option>
+                                </select>
+                            </div>
+
+                            <!-- Include Keywords -->
+                            <div class="mb-3">
+                                <label class="form-label">Mots-clés obligatoires</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="includeKeywordInput" placeholder="management">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="addKeyword('include')">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="includeKeywords" class="mt-2"></div>
+                            </div>
+
+                            <!-- Exclude Keywords -->
+                            <div class="mb-3">
+                                <label class="form-label">Mots-clés à exclure</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="excludeKeywordInput" placeholder="junior">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="addKeyword('exclude')">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="excludeKeywords" class="mt-2"></div>
+                                <div class="form-text">Par défaut: junior, stage, alternance</div>
+                            </div>
+
+                            <!-- Max Results -->
+                            <div class="mb-3">
+                                <label for="maxResults" class="form-label">Nombre max de résultats</label>
+                                <input type="number" class="form-control" id="maxResults" value="20" min="1" max="100">
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-success" onclick="startSingleSearch()">
+                                    <i class="bi bi-search"></i> Lancer recherche
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" onclick="addToQueue()">
+                                    <i class="bi bi-plus-square"></i> Ajouter à la file
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Search Queue -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="bi bi-list-ol"></i> File de recherches</h6>
+                        <button class="btn btn-sm btn-outline-danger" onclick="clearQueue()">
+                            <i class="bi bi-trash"></i> Vider
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="searchQueue" class="mb-3">
+                            <p class="text-muted text-center">Aucune recherche en file</p>
+                        </div>
+                        <div class="d-grid">
+                            <button type="button" class="btn btn-primary" onclick="startBatchSearch()" disabled id="batchSearchBtn">
+                                <i class="bi bi-play-circle"></i> Lancer tout (<span id="queueCount">0</span>)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saved Filters -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6><i class="bi bi-bookmark-fill"></i> Filtres sauvegardés</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="savedFilters"></div>
+                        <button class="btn btn-sm btn-outline-success w-100 mt-2" onclick="saveCurrentFilter()">
+                            <i class="bi bi-save"></i> Sauvegarder config actuelle
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Results -->
+            <div class="col-md-8">
+                <!-- Running Searches -->
+                <div id="runningSearches" class="mb-4"></div>
+
+                <!-- Results Tab -->
+                <ul class="nav nav-tabs" id="resultTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="results-tab" data-bs-toggle="tab" data-bs-target="#results" type="button" role="tab">
+                            <i class="bi bi-table"></i> Résultats <span class="badge bg-secondary" id="resultsCount">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">
+                            <i class="bi bi-clock-history"></i> Historique
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab">
+                            <i class="bi bi-bar-chart"></i> Statistiques
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="resultTabContent">
+                    <!-- Results Tab -->
+                    <div class="tab-pane fade show active" id="results" role="tabpanel">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0">Offres d'emploi trouvées</h6>
+                                    <div class="form-check form-check-inline mt-2">
+                                        <input class="form-check-input" type="checkbox" id="showDuplicates">
+                                        <label class="form-check-label" for="showDuplicates">
+                                            Afficher les doublons
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="detectDuplicates()">
+                                        <i class="bi bi-layers"></i> Détecter doublons
+                                    </button>
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="bi bi-download"></i> Export
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="exportJobs('csv')">CSV</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="exportJobs('excel')">Excel</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="jobsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Titre</th>
+                                                <th>Entreprise</th>
+                                                <th>Lieu</th>
+                                                <th>Salaire</th>
+                                                <th>Type</th>
+                                                <th>Site</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="jobsTableBody">
+                                            <tr>
+                                                <td colspan="7" class="text-center text-muted">
+                                                    Aucune offre d'emploi. Lancez une recherche pour voir les résultats.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div class="tab-pane fade" id="history" role="tabpanel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>Historique des recherches</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="searchHistory"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Tab -->
+                    <div class="tab-pane fade" id="stats" role="tabpanel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>Statistiques</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="statsContent"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Job Details Modal -->
+    <div class="modal fade" id="jobModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="jobModalTitle">Détails de l'offre</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="jobModalBody">
+                    <!-- Job details will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <a href="#" target="_blank" class="btn btn-primary" id="jobModalLink">
+                        <i class="bi bi-box-arrow-up-right"></i> Voir l'offre complète
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Filter Modal -->
+    <div class="modal fade" id="saveFilterModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sauvegarder la configuration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="saveFilterForm">
+                        <div class="mb-3">
+                            <label for="filterName" class="form-label">Nom du filtre</label>
+                            <input type="text" class="form-control" id="filterName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="filterDescription" class="form-label">Description (optionnelle)</label>
+                            <textarea class="form-control" id="filterDescription" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="savePendingFilter()">Sauvegarder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="position-fixed top-0 start-0 w-100 h-100 d-none" style="background: rgba(0,0,0,0.5); z-index: 9999;">
+        <div class="d-flex justify-content-center align-items-center h-100">
+            <div class="text-center text-white">
+                <div class="spinner-border mb-3" role="status"></div>
+                <div id="loadingText">Recherche en cours...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "search": {
+    "keywords": ["responsable technique"],
+    "location": "Toulouse",
+    "contract_type": "CDI",
+    "remote": false
+  },
+  "filters": {
+    "include_keywords": ["Responsable", "management","PMO","expérimenté"],
+    "exclude_keywords": [
+      "stage",
+      "alternance",
+      "apprentissage",
+      "junior",
+      "débutant",
+      "bac+2",
+      "technicien"
+    ],
+    "max_results_per_site": 50,
+    "min_salary": null,
+    "max_salary": null
+  },
+  "sites": {
+    "hellowork": {
+      "enabled": true,
+      "max_pages": 5
+    },
+    "indeed": {
+      "enabled": false,
+      "max_pages": 5
+    },
+    "monster": {
+      "enabled": false,
+      "max_pages": 5
+    },
+    "optioncarriere": {
+      "enabled": false,
+      "max_pages": 5
+    }
+  },
+  "export": {
+    "format": "csv",
+    "filename": "jobs_{date}",
+    "include_excel": true,
+    "output_dir": "data/"
+  },
+  "options": {
+    "track_seen_offers": false,
+    "history_file": "data/seen_jobs.csv",
+    "remove_duplicates": true,
+    "duplicate_fields": ["title", "url"],
+    "verbose": false,
+    "delay_between_requests": [1, 5],
+    "max_retries": 3
+  },
+  "url_templates": {
+    "hellowork": "https://www.hellowork.com/fr-fr/emploi/recherche.html?k={keywords}&l={location}&st=date&c=CDI&ray=20&d=w",
+    "indeed": "https://fr.indeed.com/jobs?q={keywords}&l={location}&sort=date&fromage=7",
+    "monster": "https://www.monster.fr/emploi/q-emploi-{keywords_slug}-l-{location_slug}",
+    "optioncarriere": "https://www.optioncarriere.com/emploi-{keywords_slug}/{location_slug}"
+  },
+  "contract_type_mapping": {
+    "CDI": {
+      "hellowork": "CDI",
+      "indeed": "fulltime",
+      "monster": "full-time"
+    },
+    "CDD": {
+      "hellowork": "CDD",
+      "indeed": "temporary",
+      "monster": "contract"
+    },
+    "Stage": {
+      "hellowork": "Stage",
+      "indeed": "internship",
+      "monster": "internship"
+    },
+    "Freelance": {
+      "hellowork": "Freelance",
+      "indeed": "contract",
+      "monster": "freelance"
+    }
+  }
+}
